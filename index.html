@@ -72,12 +72,28 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     ctx.fillStyle='#fff7e0';ctx.font=(typeof SEGS[i]==='string'?'bold 38px':'bold 52px')+' Georgia,serif';ctx.textAlign='right';ctx.textBaseline='middle';
     ctx.fillText(typeof SEGS[i]==='string'?(SEGS[i]==='Phone Keychain'?'Keychain':SEGS[i]):String(SEGS[i]),R-34,0);ctx.restore();
   }
+  function randomInt(max){
+    // Uniform integer in [0, max), using the browser's cryptographic RNG.
+    if(window.crypto && window.crypto.getRandomValues){
+      var limit=Math.floor(0x100000000/max)*max;
+      var value, data=new Uint32Array(1);
+      do{
+        window.crypto.getRandomValues(data);
+        value=data[0];
+      }while(value>=limit);
+      return value%max;
+    }
+    return Math.floor(Math.random()*max);
+  }
+
   function pick(){
-    var idx=[],w=[],t=0;
-    SEGS.forEach(function(v,i){if(REAL[v]&&v!==last&&!(hist.length>2&&v===hist[hist.length-3])&&!(skip2&&v===hist[hist.length-2])){idx.push(i);w.push(REAL[v]);t+=REAL[v];}});
-    var r=Math.random()*t;
-    for(var k=0;k<idx.length;k++){r-=w[k];if(r<=0)return idx[k];}
-    return idx[0];
+    // Each normal prize has an equal 25% chance, independently on every spin.
+    // Decoy labels remain on the wheel but are never eligible to win.
+    var prizes=Object.keys(REAL);
+    var chosen=prizes[randomInt(prizes.length)];
+    var matches=[];
+    SEGS.forEach(function(v,i){if(v===chosen)matches.push(i);});
+    return matches[randomInt(matches.length)];
   }
   var btn=document.getElementById('spin'), out=document.getElementById('result');
   var wins=['Merry Christmas!'];
@@ -108,7 +124,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     if(secret500Next){
       var fiveHundred=[];
       SEGS.forEach(function(v,index){if(v===500)fiveHundred.push(index);});
-      i=fiveHundred[Math.floor(Math.random()*fiveHundred.length)];
+      i=fiveHundred[randomInt(fiveHundred.length)];
       secret500Next=false;
     }else{
       i=pick();
@@ -143,27 +159,43 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
-  // Hidden host gesture: press and hold the top-left screen corner for 5 seconds.
-  // Arms exactly one guaranteed ₱500 spin; it silently resets after that spin.
+  // Hidden host gesture: press and hold within the top-left 90x90 CSS-pixel
+  // area for at least 5 seconds. No visible UI or feedback is shown.
+  // Arms exactly one guaranteed ₱500 spin, then disarms after that spin.
+  var secretHoldActivated=false;
+
   function beginSecretHold(event){
     var point=event.touches ? event.touches[0] : event;
-    if(point.clientX<=36 && point.clientY<=36){
+    if(point.clientX<=90 && point.clientY<=90){
       clearTimeout(secretHoldTimer);
+      secretHoldActivated=false;
       secretHoldTimer=setTimeout(function(){
         secret500Next=true;
+        secretHoldActivated=true;
         secretHoldTimer=null;
       },5000);
     }
   }
+
   function cancelSecretHold(){
     if(secretHoldTimer!==null){
       clearTimeout(secretHoldTimer);
       secretHoldTimer=null;
     }
   }
+
+  // Pointer events cover iOS touch input and desktop testing.
+  document.addEventListener('pointerdown',beginSecretHold,{passive:true});
+  document.addEventListener('pointerup',cancelSecretHold,{passive:true});
+  document.addEventListener('pointercancel',cancelSecretHold,{passive:true});
+  // Touch fallback for older iOS versions.
   document.addEventListener('touchstart',beginSecretHold,{passive:true});
   document.addEventListener('touchend',cancelSecretHold,{passive:true});
   document.addEventListener('touchcancel',cancelSecretHold,{passive:true});
+  document.addEventListener('contextmenu',function(event){
+    var x=event.clientX, y=event.clientY;
+    if(x<=90 && y<=90) event.preventDefault();
+  });
 </script>
 </body>
 </html>
