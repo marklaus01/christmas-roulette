@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas Roulette</title>
+<meta name="claude:search" content="A Christmas prize wheel game. Tap spin and the wheel lands on a gift amount. Festive red and green wheel with snowfall. Also known as a spin the wheel or roulette for holiday gifts.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b3202a">
+<meta name="description" content="Spin the Christmas Roulette for your holiday gift.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#fbf3e6; --ink:#2a1a14; --muted:#7a5f52; --red:#b3202a; --green:#1f6b45; --gold:#e0a82e; --paper:#fffaf0;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#14201a;--ink:#f6ead8;--muted:#b9a58f;--paper:#1d2d25;--gold:#f0bd45}
+}
+:root[data-theme="dark"]{--bg:#14201a;--ink:#f6ead8;--muted:#b9a58f;--paper:#1d2d25;--gold:#f0bd45}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+main{width:100%;max-width:420px;padding:24px 16px 40px;text-align:center;position:relative;z-index:2}
+h1{font-size:2rem;margin:8px 0 4px;letter-spacing:.01em}
+p.sub{margin:0 0 20px;color:var(--muted)}
+.stage{position:relative;width:min(88vw,340px);aspect-ratio:1;margin:0 auto}
+canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 8px var(--gold),0 10px 30px rgba(0,0,0,.3);transition:transform 8s cubic-bezier(.1,.65,.03,1)}
+.pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:32px solid var(--ink);z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.hub{position:absolute;inset:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--gold);border:4px solid var(--paper);display:flex;align-items:center;justify-content:center;font-size:24px;z-index:2}
+button{margin-top:28px;font:inherit;font-size:1.25rem;font-weight:700;padding:14px 44px;border:0;border-radius:999px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 #7d1119}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #7d1119}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.result{margin-top:24px;min-height:96px}
+.result .amt{font-size:3.4rem;font-weight:700;color:var(--green);line-height:1}
+.result .msg{margin-top:6px;color:var(--muted)}
+.flake{position:fixed;top:-20px;z-index:1;pointer-events:none;animation:fall linear infinite;opacity:.7}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.flake{display:none}canvas{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Christmas Roulette</h1>
+  <p class="sub">Spin for your gift.</p>
+  <div class="stage">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="680" height="680" aria-label="Prize wheel"></canvas>
+    <div class="hub">🎄</div>
+  </div>
+  <button id="spin">Spin</button>
+  <div class="result" id="result" aria-live="polite"></div>
+</main>
+<script>
+(function(){
+  var SEGS=[20,500,10,200,50,500,10,200,20,100,50,500];
+  var REAL={20:33,50:67};var last=0;
+  var N=SEGS.length, STEP=360/N, rot=0, busy=false;
+  var cv=document.getElementById('wheel'), ctx=cv.getContext('2d');
+  var S=cv.width, R=S/2;
+  var cols=['#b3202a','#1f6b45'];
+  for(var i=0;i<N;i++){
+    var a0=(i*STEP-90)*Math.PI/180, a1=((i+1)*STEP-90)*Math.PI/180;
+    ctx.beginPath();ctx.moveTo(R,R);ctx.arc(R,R,R,a0,a1);ctx.closePath();
+    ctx.fillStyle=cols[i%2];ctx.fill();
+    ctx.strokeStyle='#f0bd45';ctx.lineWidth=4;ctx.stroke();
+    ctx.save();ctx.translate(R,R);ctx.rotate((a0+a1)/2);
+    ctx.fillStyle='#fff7e0';ctx.font='bold 64px Georgia,serif';ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillText(String(SEGS[i]),R-34,0);ctx.restore();
+  }
+  function pick(){
+    var idx=[],w=[],t=0;
+    SEGS.forEach(function(v,i){if(REAL[v]){idx.push(i);w.push(REAL[v]);t+=REAL[v];}});
+    var r=Math.random()*t;
+    for(var k=0;k<idx.length;k++){r-=w[k];if(r<=0)return idx[k];}
+    return idx[0];
+  }
+  var btn=document.getElementById('spin'), out=document.getElementById('result');
+  var wins=['Merry Christmas!'];
+  var AC=window.AudioContext||window.webkitAudioContext, ac=null;
+  function tick(){
+    if(!ac)return;
+    try{var o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=900;
+    g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.05);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.06);}catch(e){}
+  }
+  function startTicks(){
+    try{if(!ac&&AC)ac=new AC();if(ac&&ac.state==='suspended')ac.resume();}catch(e){}
+    var li=-1,t0=Date.now();
+    (function loop(){
+      var m=getComputedStyle(cv).transform;
+      if(m&&m!=='none'){
+        var v=m.match(/matrix\(([^)]+)\)/);
+        if(v){var p=v[1].split(',');var ang=Math.atan2(parseFloat(p[1]),parseFloat(p[0]))*180/Math.PI;ang=(ang+360)%360;
+          var idx=Math.floor(ang/STEP);if(li!==-1&&idx!==li)tick();li=idx;}
+      }
+      if(Date.now()-t0<8300)requestAnimationFrame(loop);
+    })();
+  }
+  btn.addEventListener('click',function(){
+    if(busy)return;busy=true;btn.disabled=true;out.innerHTML='';
+    var i=pick();last=SEGS[i];
+    var center=(i+.5)*STEP;
+    var jitter=(Math.random()-.5)*(STEP*.85);
+    var target=360*6+(360-center)+jitter;
+    rot=rot-(rot%360)+target;
+    cv.style.transform='rotate('+rot+'deg)';startTicks();
+    setTimeout(function(){
+      out.innerHTML='<div class="amt">₱'+SEGS[i]+'</div><div class="msg">'+wins[Math.floor(Math.random()*wins.length)]+'</div>';
+      busy=false;btn.disabled=false;btn.textContent='Spin again';
+    },8300);
+  });
+  for(var f=0;f<16;f++){
+    var s=document.createElement('div');s.className='flake';s.textContent='❄';
+    s.style.left=(Math.random()*100)+'vw';
+    s.style.fontSize=(12+Math.random()*14)+'px';
+    s.style.animationDuration=(8+Math.random()*10)+'s';
+    s.style.animationDelay=(-Math.random()*14)+'s';
+    s.style.color='#9ec9e8';
+    document.body.appendChild(s);
+  }
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function (error) {
+      console.warn("PWA offline setup could not be registered:", error);
+    });
+  });
+}
+</script>
+</body>
+</html>
