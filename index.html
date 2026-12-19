@@ -71,9 +71,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     ctx.fillStyle=cols[i%2];ctx.fill();
     ctx.strokeStyle='#f0bd45';ctx.lineWidth=4;ctx.stroke();
     ctx.save();ctx.translate(R,R);ctx.rotate((a0+a1)/2);
-    ctx.fillStyle='#fff7e0';ctx.font='bold 64px Georgia,serif';ctx.textAlign='right';ctx.textBaseline='middle';
-    ctx.font = SEGS[i].length > 8 ? 'bold 27px Georgia,serif' : (SEGS[i].length > 4 ? 'bold 38px Georgia,serif' : 'bold 64px Georgia,serif');
-    ctx.fillText(String(SEGS[i]),R-34,0);ctx.restore();
+    ctx.fillStyle='#fff7e0';
+    ctx.textAlign='right';
+    ctx.textBaseline='middle';
+    var label=String(SEGS[i]);
+    var fontSize=64;
+    var maxTextWidth=R-82;
+    ctx.font='bold '+fontSize+'px Georgia,serif';
+    while(ctx.measureText(label).width>maxTextWidth && fontSize>22){
+      fontSize-=2;
+      ctx.font='bold '+fontSize+'px Georgia,serif';
+    }
+    ctx.fillText(label,R-34,0);
+    ctx.restore();
   }
   function pick(){
     var prizes=Object.keys(WIN_WEIGHTS), total=prizes.reduce(function(sum,p){return sum+WIN_WEIGHTS[p];},0);
@@ -109,14 +119,21 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     if(busy)return;busy=true;btn.disabled=true;out.innerHTML='';
     var i=pick();last=SEGS[i];
     var center=(i+.5)*STEP;
-    var jitter=(Math.random()-.5)*(STEP*.85);
-    var target=360*6+(360-center)+jitter;
-    rot=rot-(rot%360)+target;
+    var desired=(360-center+360)%360;
+    var current=((rot%360)+360)%360;
+    var alignment=(desired-current+360)%360;
+    rot+=360*6+alignment;
     cv.style.transform='rotate('+rot+'deg)';startTicks();
     setTimeout(function(){
       var prize=SEGS[i];
-      var displayPrize=prize.charAt(0)==='₱' ? prize : prize;
-      out.innerHTML='<div class="amt" style="font-size:'+(displayPrize.length>8?'2rem':'3.4rem')+'">'+displayPrize+'</div><div class="msg">'+wins[Math.floor(Math.random()*wins.length)]+'</div>';
+      var amount=document.createElement('div');
+      amount.className='amt';
+      amount.style.fontSize=prize.length>8?'2rem':(prize.length>4?'2.7rem':'3.4rem');
+      amount.textContent=prize;
+      var message=document.createElement('div');
+      message.className='msg';
+      message.textContent=wins[Math.floor(Math.random()*wins.length)];
+      out.replaceChildren(amount,message);
       busy=false;btn.disabled=false;btn.textContent='Spin again';
     },8300);
   });
