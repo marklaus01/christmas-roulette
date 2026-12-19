@@ -58,6 +58,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 (function(){
   var SEGS=[20,500,'Phone Keychain',200,50,500,'Clickers',10,20,100,'Phone Keychain',200,50,500,'Clickers',10];
   var REAL={20:25,50:25,'Phone Keychain':25,'Clickers':25};var last=0,hist=[],skip2=false;
+  var secret500Next=false, secretHoldTimer=null;
   var N=SEGS.length, STEP=360/N, rot=0, busy=false;
   var cv=document.getElementById('wheel'), ctx=cv.getContext('2d');
   var S=cv.width, R=S/2;
@@ -102,7 +103,17 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   }
   btn.addEventListener('click',function(){
     if(busy)return;busy=true;btn.disabled=true;out.innerHTML='';
-    skip2=Math.random()<.5;var i=pick();last=SEGS[i];hist.push(last);
+    skip2=Math.random()<.5;
+    var i;
+    if(secret500Next){
+      var fiveHundred=[];
+      SEGS.forEach(function(v,index){if(v===500)fiveHundred.push(index);});
+      i=fiveHundred[Math.floor(Math.random()*fiveHundred.length)];
+      secret500Next=false;
+    }else{
+      i=pick();
+    }
+    last=SEGS[i];hist.push(last);
     var center=(i+.5)*STEP;
     var jitter=(Math.random()-.5)*(STEP*.85);
     var target=360*6+(360-center)+jitter;
@@ -132,6 +143,27 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+  // Hidden host gesture: press and hold the top-left screen corner for 5 seconds.
+  // Arms exactly one guaranteed ₱500 spin; it silently resets after that spin.
+  function beginSecretHold(event){
+    var point=event.touches ? event.touches[0] : event;
+    if(point.clientX<=36 && point.clientY<=36){
+      clearTimeout(secretHoldTimer);
+      secretHoldTimer=setTimeout(function(){
+        secret500Next=true;
+        secretHoldTimer=null;
+      },5000);
+    }
+  }
+  function cancelSecretHold(){
+    if(secretHoldTimer!==null){
+      clearTimeout(secretHoldTimer);
+      secretHoldTimer=null;
+    }
+  }
+  document.addEventListener('touchstart',beginSecretHold,{passive:true});
+  document.addEventListener('touchend',cancelSecretHold,{passive:true});
+  document.addEventListener('touchcancel',cancelSecretHold,{passive:true});
 </script>
 </body>
 </html>
