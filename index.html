@@ -56,8 +56,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </main>
 <script>
 (function(){
-  var SEGS=[20,500,10,200,50,500,10,200,20,100,50,500];
-  var REAL={20:33,50:67};var last=0;
+  var SEGS=['₱20','₱500','₱10','₱200','₱50','Phone Keychain','₱10','₱200','₱50','₱100','Clickers','₱500'];
+  // Winning chances: all four prizes have an equal 25% chance.
+  // Other cash amounts remain visible decoy segments and cannot be selected.
+  var WIN_WEIGHTS={'₱20':25,'₱50':25,'Phone Keychain':25,'Clickers':25};
+  var last=0;
   var N=SEGS.length, STEP=360/N, rot=0, busy=false;
   var cv=document.getElementById('wheel'), ctx=cv.getContext('2d');
   var S=cv.width, R=S/2;
@@ -69,14 +72,16 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     ctx.strokeStyle='#f0bd45';ctx.lineWidth=4;ctx.stroke();
     ctx.save();ctx.translate(R,R);ctx.rotate((a0+a1)/2);
     ctx.fillStyle='#fff7e0';ctx.font='bold 64px Georgia,serif';ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.font = SEGS[i].length > 8 ? 'bold 27px Georgia,serif' : (SEGS[i].length > 4 ? 'bold 38px Georgia,serif' : 'bold 64px Georgia,serif');
     ctx.fillText(String(SEGS[i]),R-34,0);ctx.restore();
   }
   function pick(){
-    var idx=[],w=[],t=0;
-    SEGS.forEach(function(v,i){if(REAL[v]){idx.push(i);w.push(REAL[v]);t+=REAL[v];}});
-    var r=Math.random()*t;
-    for(var k=0;k<idx.length;k++){r-=w[k];if(r<=0)return idx[k];}
-    return idx[0];
+    var prizes=Object.keys(WIN_WEIGHTS), total=prizes.reduce(function(sum,p){return sum+WIN_WEIGHTS[p];},0);
+    var r=Math.random()*total, chosen=prizes[0];
+    for(var k=0;k<prizes.length;k++){r-=WIN_WEIGHTS[prizes[k]];if(r<0){chosen=prizes[k];break;}}
+    var matches=[];
+    SEGS.forEach(function(v,i){if(v===chosen)matches.push(i);});
+    return matches[Math.floor(Math.random()*matches.length)];
   }
   var btn=document.getElementById('spin'), out=document.getElementById('result');
   var wins=['Merry Christmas!'];
@@ -109,7 +114,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     rot=rot-(rot%360)+target;
     cv.style.transform='rotate('+rot+'deg)';startTicks();
     setTimeout(function(){
-      out.innerHTML='<div class="amt">₱'+SEGS[i]+'</div><div class="msg">'+wins[Math.floor(Math.random()*wins.length)]+'</div>';
+      var prize=SEGS[i];
+      var displayPrize=prize.charAt(0)==='₱' ? prize : prize;
+      out.innerHTML='<div class="amt" style="font-size:'+(displayPrize.length>8?'2rem':'3.4rem')+'">'+displayPrize+'</div><div class="msg">'+wins[Math.floor(Math.random()*wins.length)]+'</div>';
       busy=false;btn.disabled=false;btn.textContent='Spin again';
     },8300);
   });
