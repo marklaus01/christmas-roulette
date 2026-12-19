@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b3202a">
 <meta name="description" content="Spin the Christmas Roulette for your holiday gift.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <style>
 :root{
   --bg:#fbf3e6; --ink:#2a1a14; --muted:#7a5f52; --red:#b3202a; --green:#1f6b45; --gold:#e0a82e; --paper:#fffaf0;
@@ -56,11 +56,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </main>
 <script>
 (function(){
-  var SEGS=['₱20','₱500','₱10','₱200','₱50','Phone Keychain','₱10','₱200','₱50','₱100','Clickers','₱500'];
-  // Winning chances: all four prizes have an equal 25% chance.
-  // Other cash amounts remain visible decoy segments and cannot be selected.
-  var WIN_WEIGHTS={'₱20':25,'₱50':25,'Phone Keychain':25,'Clickers':25};
-  var last=0;
+  var SEGS=[20,500,'Phone Keychain',200,50,500,'Clickers',10,20,100,'Phone Keychain',200,50,500,'Clickers',10];
+  var REAL={20:25,50:25,'Phone Keychain':25,'Clickers':25};var last=0,hist=[],skip2=false;
   var N=SEGS.length, STEP=360/N, rot=0, busy=false;
   var cv=document.getElementById('wheel'), ctx=cv.getContext('2d');
   var S=cv.width, R=S/2;
@@ -71,27 +68,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     ctx.fillStyle=cols[i%2];ctx.fill();
     ctx.strokeStyle='#f0bd45';ctx.lineWidth=4;ctx.stroke();
     ctx.save();ctx.translate(R,R);ctx.rotate((a0+a1)/2);
-    ctx.fillStyle='#fff7e0';
-    ctx.textAlign='right';
-    ctx.textBaseline='middle';
-    var label=String(SEGS[i]);
-    var fontSize=64;
-    var maxTextWidth=R-82;
-    ctx.font='bold '+fontSize+'px Georgia,serif';
-    while(ctx.measureText(label).width>maxTextWidth && fontSize>22){
-      fontSize-=2;
-      ctx.font='bold '+fontSize+'px Georgia,serif';
-    }
-    ctx.fillText(label,R-34,0);
-    ctx.restore();
+    ctx.fillStyle='#fff7e0';ctx.font=(typeof SEGS[i]==='string'?'bold 38px':'bold 52px')+' Georgia,serif';ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillText(typeof SEGS[i]==='string'?(SEGS[i]==='Phone Keychain'?'Keychain':SEGS[i]):String(SEGS[i]),R-34,0);ctx.restore();
   }
   function pick(){
-    var prizes=Object.keys(WIN_WEIGHTS), total=prizes.reduce(function(sum,p){return sum+WIN_WEIGHTS[p];},0);
-    var r=Math.random()*total, chosen=prizes[0];
-    for(var k=0;k<prizes.length;k++){r-=WIN_WEIGHTS[prizes[k]];if(r<0){chosen=prizes[k];break;}}
-    var matches=[];
-    SEGS.forEach(function(v,i){if(v===chosen)matches.push(i);});
-    return matches[Math.floor(Math.random()*matches.length)];
+    var idx=[],w=[],t=0;
+    SEGS.forEach(function(v,i){if(REAL[v]&&v!==last&&!(hist.length>2&&v===hist[hist.length-3])&&!(skip2&&v===hist[hist.length-2])){idx.push(i);w.push(REAL[v]);t+=REAL[v];}});
+    var r=Math.random()*t;
+    for(var k=0;k<idx.length;k++){r-=w[k];if(r<=0)return idx[k];}
+    return idx[0];
   }
   var btn=document.getElementById('spin'), out=document.getElementById('result');
   var wins=['Merry Christmas!'];
@@ -117,23 +102,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   }
   btn.addEventListener('click',function(){
     if(busy)return;busy=true;btn.disabled=true;out.innerHTML='';
-    var i=pick();last=SEGS[i];
+    skip2=Math.random()<.5;var i=pick();last=SEGS[i];hist.push(last);
     var center=(i+.5)*STEP;
-    var desired=(360-center+360)%360;
-    var current=((rot%360)+360)%360;
-    var alignment=(desired-current+360)%360;
-    rot+=360*6+alignment;
+    var jitter=(Math.random()-.5)*(STEP*.85);
+    var target=360*6+(360-center)+jitter;
+    rot=rot-(rot%360)+target;
     cv.style.transform='rotate('+rot+'deg)';startTicks();
     setTimeout(function(){
-      var prize=SEGS[i];
-      var amount=document.createElement('div');
-      amount.className='amt';
-      amount.style.fontSize=prize.length>8?'2rem':(prize.length>4?'2.7rem':'3.4rem');
-      amount.textContent=prize;
-      var message=document.createElement('div');
-      message.className='msg';
-      message.textContent=wins[Math.floor(Math.random()*wins.length)];
-      out.replaceChildren(amount,message);
+      out.innerHTML='<div class="amt"'+(typeof SEGS[i]==='number'?'>₱'+SEGS[i]:' style="font-size:2.2rem">'+SEGS[i])+'</div><div class="msg">'+wins[Math.floor(Math.random()*wins.length)]+'</div>';
       busy=false;btn.disabled=false;btn.textContent='Spin again';
     },8300);
   });
@@ -152,7 +128,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     navigator.serviceWorker.register("./sw.js").catch(function (error) {
-      console.warn("PWA offline setup could not be registered:", error);
+      console.warn("Christmas Roulette offline support could not be registered:", error);
     });
   });
 }
