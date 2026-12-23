@@ -3,199 +3,164 @@
 <head>
 <meta charset="utf-8">
 <title>Christmas Roulette</title>
-<meta name="claude:search" content="A Christmas prize wheel game. Tap spin and the wheel lands on a gift amount. Festive red and green wheel with snowfall. Also known as a spin the wheel or roulette for holiday gifts.">
+<meta name="claude:search" content="A Christmas prize wheel game with a dark green festive look, string lights, a gold rimmed red, cream and green wheel, a gold spin button, snowfall and optional Jingle Bells music. Tap spin and a pop-up shows the gift you got.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#b3202a">
-<meta name="description" content="Spin the Christmas Roulette for your holiday gift.">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <style>
 :root{
-  --bg:#fbf3e6; --ink:#2a1a14; --muted:#7a5f52; --red:#b3202a; --green:#1f6b45; --gold:#e0a82e; --paper:#fffaf0;
-  box-sizing:border-box;
+  --bg1:#245a40; --bg2:#10291c; --gold:#f1c85a; --gold2:#d9a62f; --red:#a8252d; --red2:#6e141b; --cream:#fbf0d0; --ink:#5a1015;
+  color-scheme:dark; box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){--bg:#14201a;--ink:#f6ead8;--muted:#b9a58f;--paper:#1d2d25;--gold:#f0bd45}
-}
-:root[data-theme="dark"]{--bg:#14201a;--ink:#f6ead8;--muted:#b9a58f;--paper:#1d2d25;--gold:#f0bd45}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg2)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
-main{width:100%;max-width:420px;padding:24px 16px 40px;text-align:center;position:relative;z-index:2}
-h1{font-size:2rem;margin:8px 0 4px;letter-spacing:.01em}
-p.sub{margin:0 0 20px;color:var(--muted)}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse at top,var(--bg1),var(--bg2) 75%);overflow-x:hidden}
+.lights{display:flex;justify-content:space-between;padding:10px 10px 0;position:relative;z-index:2}
+.lights:before{content:"";position:absolute;left:0;right:0;top:12px;height:2px;background:#0a1a12}
+.lights span{width:11px;height:17px;border-radius:50% 50% 50% 50%/45% 45% 55% 55%;margin-top:4px;position:relative;animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.45}}
+main{max-width:440px;margin:0 auto;padding:28px 16px 40px;text-align:center;position:relative;z-index:2}
+h1{margin:0;font-size:clamp(1.9rem,8vw,2.6rem);letter-spacing:.02em;text-transform:uppercase;color:var(--gold);text-shadow:0 3px 0 #7a5410,0 6px 12px rgba(0,0,0,.5)}
+.tree{font-size:2rem;margin:2px 0}
+p.sub{margin:0 0 22px;font-size:1.05rem}
 .stage{position:relative;width:min(88vw,340px);aspect-ratio:1;margin:0 auto}
-canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 8px var(--gold),0 10px 30px rgba(0,0,0,.3);transition:transform 8s cubic-bezier(.1,.65,.03,1)}
-.pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:32px solid var(--ink);z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
-.hub{position:absolute;inset:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--gold);border:4px solid var(--paper);display:flex;align-items:center;justify-content:center;font-size:24px;z-index:2}
-button{margin-top:28px;font:inherit;font-size:1.25rem;font-weight:700;padding:14px 44px;border:0;border-radius:999px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 4px 0 #7d1119}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #7d1119}
-button:disabled{opacity:.6;cursor:default}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.result{margin-top:24px;min-height:96px}
-.result .amt{font-size:3.4rem;font-weight:700;color:var(--green);line-height:1}
-.result .msg{margin-top:6px;color:var(--muted)}
-.flake{position:fixed;top:-20px;z-index:1;pointer-events:none;animation:fall linear infinite;opacity:.7}
+canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 12px 30px rgba(0,0,0,.55);transition:transform 8s cubic-bezier(.1,.65,.03,1)}
+.pointer{position:absolute;top:-12px;left:50%;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:34px solid var(--cream);z-index:3;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.hub{position:absolute;inset:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:var(--gold);border:4px solid var(--cream);display:flex;align-items:center;justify-content:center;font-size:26px;z-index:2}
+.btn{font:inherit;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);border:0;cursor:pointer;background:linear-gradient(#f9df8d,var(--gold2));box-shadow:0 5px 0 #8a6215,0 8px 14px rgba(0,0,0,.4)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8a6215}
+.btn:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+#spin{margin-top:34px;width:min(88vw,340px);padding:18px 0;font-size:1.7rem;border-radius:999px}
+#spin:disabled{opacity:.55;cursor:default}
+.toggles{display:flex;gap:12px;justify-content:center;margin-top:22px}
+.tg{font:inherit;font-weight:700;font-size:1rem;padding:11px 18px;border-radius:999px;border:0;color:var(--cream);background:rgba(0,0,0,.3);cursor:pointer}
+.tg:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.modal{position:fixed;inset:0;background:rgba(5,14,9,.72);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+.modal.on{display:flex}
+.card{width:min(92vw,400px);padding:26px 22px 24px;border-radius:22px;border:4px solid var(--gold);background:linear-gradient(#a8252d,var(--red2));box-shadow:0 14px 40px rgba(0,0,0,.6);animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.card h2{margin:0;font-size:1.25rem;color:var(--cream)}
+.prize{margin:14px 0 20px;font-size:3.6rem;font-weight:700;color:var(--gold);line-height:1.1;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.prize.sm{font-size:2.3rem}
+.card .btn{width:100%;padding:16px 0;font-size:1.4rem;border-radius:999px}
+.won .toggles{visibility:hidden}
+.conf{position:fixed;left:50%;top:45%;width:9px;height:14px;z-index:11;pointer-events:none;animation:cf ease-out forwards}
+@keyframes cf{0%{transform:translate(0,0) rotate(0)}35%{transform:translate(var(--x),var(--y)) rotate(300deg)}100%{transform:translate(calc(var(--x)*1.2),110vh) rotate(900deg)}}
+.flake{position:fixed;top:-20px;z-index:1;pointer-events:none;animation:fall linear infinite;opacity:.7;color:#cfe6f5}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.flake{display:none}canvas{transition-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.flake,.conf{display:none}.lights span{animation:none}canvas{transition-duration:.01s}}
 </style>
 </head>
 <body>
+<div class="lights" id="lights"></div>
 <main>
   <h1>Christmas Roulette</h1>
-  <p class="sub">Spin for your gift.</p>
+  <div class="tree">🎄</div>
+  <p class="sub">Spin the wheel and unwrap your Christmas surprise!</p>
   <div class="stage">
     <div class="pointer"></div>
     <canvas id="wheel" width="680" height="680" aria-label="Prize wheel"></canvas>
     <div class="hub">🎄</div>
   </div>
-  <button id="spin">Spin</button>
-  <div class="result" id="result" aria-live="polite"></div>
+  <button class="btn" id="spin">Spin</button>
+  <div class="toggles">
+    <button class="tg" id="music">🎵 Music: Off</button>
+    <button class="tg" id="sound">🔊 Sound: On</button>
+  </div>
 </main>
+<div class="modal" id="modal"><div class="card">
+  <h2>🎁 Merry Christmas! You got 🎁</h2>
+  <div class="prize" id="prize"></div>
+  <button class="btn" id="again">Spin again</button>
+</div></div>
 <script>
 (function(){
   var SEGS=[20,500,'Phone Keychain',200,50,500,'Clickers',10,20,100,'Phone Keychain',200,50,500,'Clickers',10];
-  var REAL={20:25,50:25,'Phone Keychain':25,'Clickers':25};var last=0,hist=[],skip2=false;
-  var secret500Next=false, secretHoldTimer=null;
-  var N=SEGS.length, STEP=360/N, rot=0, busy=false;
+  var REAL={20:25,50:25,'Phone Keychain':25,'Clickers':25};
+  var last=0,hist=[],skip2=false;
+  var N=SEGS.length, STEP=360/N, rot=0, busy=false, soundOn=true, musicOn=false;
   var cv=document.getElementById('wheel'), ctx=cv.getContext('2d');
-  var S=cv.width, R=S/2;
-  var cols=['#b3202a','#1f6b45'];
+  var S=cv.width, R=S/2, RR=R-26;
+  var cols=['#a8252d','#fbf0d0','#2f7a4b','#fbf0d0'];
+  var txt=['#fff7e0','#8f1d24','#fff7e0','#8f1d24'];
+  ctx.beginPath();ctx.arc(R,R,R,0,7);ctx.fillStyle='#d9a62f';ctx.fill();
+  for(var d=0;d<32;d++){var da=d*Math.PI/16;ctx.beginPath();ctx.arc(R+Math.cos(da)*(R-13),R+Math.sin(da)*(R-13),5.5,0,7);ctx.fillStyle='#fff3c4';ctx.fill();}
   for(var i=0;i<N;i++){
     var a0=(i*STEP-90)*Math.PI/180, a1=((i+1)*STEP-90)*Math.PI/180;
-    ctx.beginPath();ctx.moveTo(R,R);ctx.arc(R,R,R,a0,a1);ctx.closePath();
-    ctx.fillStyle=cols[i%2];ctx.fill();
-    ctx.strokeStyle='#f0bd45';ctx.lineWidth=4;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(R,R);ctx.arc(R,R,RR,a0,a1);ctx.closePath();
+    ctx.fillStyle=cols[i%4];ctx.fill();
+    ctx.strokeStyle='#e6b84a';ctx.lineWidth=3;ctx.stroke();
     ctx.save();ctx.translate(R,R);ctx.rotate((a0+a1)/2);
-    ctx.fillStyle='#fff7e0';ctx.font=(typeof SEGS[i]==='string'?'bold 38px':'bold 52px')+' Georgia,serif';ctx.textAlign='right';ctx.textBaseline='middle';
-    ctx.fillText(typeof SEGS[i]==='string'?(SEGS[i]==='Phone Keychain'?'Keychain':SEGS[i]):String(SEGS[i]),R-34,0);ctx.restore();
+    var s=typeof SEGS[i]==='string';
+    ctx.fillStyle=txt[i%4];ctx.font=(s?'bold 34px':'bold 48px')+' Georgia,serif';ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillText(s?(SEGS[i]==='Phone Keychain'?'Keychain':SEGS[i]):'\u20b1'+SEGS[i],RR-22,0);ctx.restore();
   }
-  function randomInt(max){
-    // Uniform integer in [0, max), using the browser's cryptographic RNG.
-    if(window.crypto && window.crypto.getRandomValues){
-      var limit=Math.floor(0x100000000/max)*max;
-      var value, data=new Uint32Array(1);
-      do{
-        window.crypto.getRandomValues(data);
-        value=data[0];
-      }while(value>=limit);
-      return value%max;
-    }
-    return Math.floor(Math.random()*max);
-  }
-
   function pick(){
-    // Each normal prize has an equal 25% chance, independently on every spin.
-    // Decoy labels remain on the wheel but are never eligible to win.
-    var prizes=Object.keys(REAL);
-    var chosen=prizes[randomInt(prizes.length)];
-    var matches=[];
-    SEGS.forEach(function(v,i){if(v===chosen)matches.push(i);});
-    return matches[randomInt(matches.length)];
+    var idx=[],w=[],t=0;
+    SEGS.forEach(function(v,i){if(REAL[v]&&v!==last&&!(hist.length>2&&v===hist[hist.length-3])&&!(skip2&&v===hist[hist.length-2])){idx.push(i);w.push(REAL[v]);t+=REAL[v];}});
+    var r=Math.random()*t;
+    for(var k=0;k<idx.length;k++){r-=w[k];if(r<=0)return idx[k];}
+    return idx[0];
   }
-  var btn=document.getElementById('spin'), out=document.getElementById('result');
-  var wins=['Merry Christmas!'];
   var AC=window.AudioContext||window.webkitAudioContext, ac=null;
-  function tick(){
+  function ensure(){try{if(!ac&&AC)ac=new AC();if(ac&&ac.state==='suspended')ac.resume();}catch(e){}}
+  function beep(f,dur,vol,type){
     if(!ac)return;
-    try{var o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=900;
-    g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.05);
-    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.06);}catch(e){}
+    try{var o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;
+    g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur+.02);}catch(e){}
   }
   function startTicks(){
-    try{if(!ac&&AC)ac=new AC();if(ac&&ac.state==='suspended')ac.resume();}catch(e){}
+    ensure();
     var li=-1,t0=Date.now();
     (function loop(){
       var m=getComputedStyle(cv).transform;
       if(m&&m!=='none'){
         var v=m.match(/matrix\(([^)]+)\)/);
         if(v){var p=v[1].split(',');var ang=Math.atan2(parseFloat(p[1]),parseFloat(p[0]))*180/Math.PI;ang=(ang+360)%360;
-          var idx=Math.floor(ang/STEP);if(li!==-1&&idx!==li)tick();li=idx;}
+          var idx=Math.floor(ang/STEP);if(li!==-1&&idx!==li&&soundOn)beep(900,.05,.05);li=idx;}
       }
       if(Date.now()-t0<8300)requestAnimationFrame(loop);
     })();
   }
-  btn.addEventListener('click',function(){
-    if(busy)return;busy=true;btn.disabled=true;out.innerHTML='';
-    skip2=Math.random()<.5;
-    var i;
-    if(secret500Next){
-      var fiveHundred=[];
-      SEGS.forEach(function(v,index){if(v===500)fiveHundred.push(index);});
-      i=fiveHundred[randomInt(fiveHundred.length)];
-      secret500Next=false;
-    }else{
-      i=pick();
-    }
-    last=SEGS[i];hist.push(last);
+  var JB=[[330,1],[330,1],[330,2],[330,1],[330,1],[330,2],[330,1],[392,1],[262,1.5],[294,.5],[330,4],[349,1],[349,1],[349,1.5],[349,.5],[349,1],[330,1],[330,1],[330,.5],[330,.5],[330,1],[294,1],[294,1],[330,1],[294,2],[392,2]];
+  function play(n){
+    if(!musicOn)return;
+    var u=.26,nt=JB[n%JB.length];
+    beep(nt[0],nt[1]*u*.9,.06,'triangle');
+    setTimeout(function(){play(n+1);},nt[1]*u*1000+(n%JB.length===JB.length-1?600:0));
+  }
+  function confetti(){var cs=['#f1c85a','#d6404a','#4aa3d8','#fbf0d0','#4fbf7a','#ff8fb1'];for(var k=0;k<80;k++){var e=document.createElement('i');e.className='conf';var a=Math.random()*Math.PI*2,p=120+Math.random()*220;e.style.setProperty('--x',(Math.cos(a)*p)+'px');e.style.setProperty('--y',(Math.sin(a)*p-120)+'px');e.style.background=cs[k%cs.length];e.style.animationDuration=(2.2+Math.random()*1.6)+'s';e.style.borderRadius=k%3?'2px':'50%';modal.appendChild(e);(function(x){setTimeout(function(){x.remove();},4200);})(e);}}
+  var btn=document.getElementById('spin'),modal=document.getElementById('modal'),prize=document.getElementById('prize');
+  function spin(){
+    if(busy)return;busy=true;btn.disabled=true;btn.textContent='Spinning...';
+    skip2=Math.random()<.5;var i=pick();last=SEGS[i];hist.push(last);
     var center=(i+.5)*STEP;
     var jitter=(Math.random()-.5)*(STEP*.85);
-    var target=360*6+(360-center)+jitter;
-    rot=rot-(rot%360)+target;
+    rot=rot-(rot%360)+360*6+(360-center)+jitter;
     cv.style.transform='rotate('+rot+'deg)';startTicks();
     setTimeout(function(){
-      out.innerHTML='<div class="amt"'+(typeof SEGS[i]==='number'?'>₱'+SEGS[i]:' style="font-size:2.2rem">'+SEGS[i])+'</div><div class="msg">'+wins[Math.floor(Math.random()*wins.length)]+'</div>';
-      busy=false;btn.disabled=false;btn.textContent='Spin again';
+      var n=typeof SEGS[i]==='number';
+      prize.className='prize'+(n?'':' sm');prize.textContent=n?'\u20b1'+SEGS[i]:SEGS[i];
+      modal.classList.add('on');document.body.classList.add('won');confetti();
+      if(soundOn){beep(660,.18,.06,'triangle');setTimeout(function(){beep(880,.25,.06,'triangle');},160);}
+      busy=false;btn.disabled=false;btn.textContent='Spin';
     },8300);
-  });
+  }
+  btn.addEventListener('click',spin);
+  document.getElementById('again').addEventListener('click',function(){modal.classList.remove('on');document.body.classList.remove('won');spin();});
+  modal.addEventListener('click',function(e){if(e.target===modal){modal.classList.remove('on');document.body.classList.remove('won');}});
+  var mb=document.getElementById('music'),sb=document.getElementById('sound');
+  mb.addEventListener('click',function(){musicOn=!musicOn;mb.textContent='\ud83c\udfb5 Music: '+(musicOn?'On':'Off');if(musicOn){ensure();play(0);}});
+  sb.addEventListener('click',function(){soundOn=!soundOn;sb.textContent=(soundOn?'\ud83d\udd0a':'\ud83d\udd07')+' Sound: '+(soundOn?'On':'Off');});
+  var L=document.getElementById('lights'),lc=['#d6404a','#f6d54c','#4aa3d8'];
+  for(var b=0;b<18;b++){var sp=document.createElement('span');var c=lc[b%3];sp.style.background=c;sp.style.boxShadow='0 0 10px '+c;sp.style.animationDelay=(b%6*.35)+'s';L.appendChild(sp);}
   for(var f=0;f<16;f++){
-    var s=document.createElement('div');s.className='flake';s.textContent='❄';
-    s.style.left=(Math.random()*100)+'vw';
-    s.style.fontSize=(12+Math.random()*14)+'px';
-    s.style.animationDuration=(8+Math.random()*10)+'s';
-    s.style.animationDelay=(-Math.random()*14)+'s';
-    s.style.color='#9ec9e8';
+    var s=document.createElement('div');s.className='flake';s.textContent='\u2744';
+    s.style.left=(Math.random()*100)+'vw';s.style.fontSize=(12+Math.random()*14)+'px';
+    s.style.animationDuration=(8+Math.random()*10)+'s';s.style.animationDelay=(-Math.random()*14)+'s';
     document.body.appendChild(s);
   }
 })();
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js").catch(function (error) {
-      console.warn("Christmas Roulette offline support could not be registered:", error);
-    });
-  });
-}
-  // Hidden host gesture: press and hold within the top-left 90x90 CSS-pixel
-  // area for at least 5 seconds. No visible UI or feedback is shown.
-  // Arms exactly one guaranteed ₱500 spin, then disarms after that spin.
-  var secretHoldActivated=false;
-
-  function beginSecretHold(event){
-    var point=event.touches ? event.touches[0] : event;
-    if(point.clientX<=90 && point.clientY<=90){
-      clearTimeout(secretHoldTimer);
-      secretHoldActivated=false;
-      secretHoldTimer=setTimeout(function(){
-        secret500Next=true;
-        secretHoldActivated=true;
-        secretHoldTimer=null;
-      },5000);
-    }
-  }
-
-  function cancelSecretHold(){
-    if(secretHoldTimer!==null){
-      clearTimeout(secretHoldTimer);
-      secretHoldTimer=null;
-    }
-  }
-
-  // Pointer events cover iOS touch input and desktop testing.
-  document.addEventListener('pointerdown',beginSecretHold,{passive:true});
-  document.addEventListener('pointerup',cancelSecretHold,{passive:true});
-  document.addEventListener('pointercancel',cancelSecretHold,{passive:true});
-  // Touch fallback for older iOS versions.
-  document.addEventListener('touchstart',beginSecretHold,{passive:true});
-  document.addEventListener('touchend',cancelSecretHold,{passive:true});
-  document.addEventListener('touchcancel',cancelSecretHold,{passive:true});
-  document.addEventListener('contextmenu',function(event){
-    var x=event.clientX, y=event.clientY;
-    if(x<=90 && y<=90) event.preventDefault();
-  });
 </script>
 </body>
 </html>
