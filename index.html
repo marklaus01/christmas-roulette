@@ -36,11 +36,11 @@ canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 12px 
 .tg:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .modal{position:fixed;inset:0;background:rgba(5,14,9,.72);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
 .modal.on{display:flex}
-.card{width:min(92vw,400px);padding:26px 22px 24px;border-radius:22px;border:4px solid var(--gold);background:linear-gradient(#a8252d,var(--red2));box-shadow:0 14px 40px rgba(0,0,0,.6);animation:pop .35s ease-out}
+.card{text-align:center;width:min(92vw,400px);padding:26px 22px 24px;border-radius:22px;border:4px solid var(--gold);background:linear-gradient(#a8252d,var(--red2));box-shadow:0 14px 40px rgba(0,0,0,.6);animation:pop .35s ease-out}
 @keyframes pop{from{transform:scale(.85);opacity:0}}
-.card h2{margin:0;font-size:1.25rem;color:var(--cream)}
+.card h2{margin:0;font-size:1.05rem;line-height:1.4;color:var(--cream)}
 .prize{margin:14px 0 20px;font-size:3.6rem;font-weight:700;color:var(--gold);line-height:1.1;text-shadow:0 3px 0 rgba(0,0,0,.35)}
-.prize.sm{font-size:2.3rem}
+.prize.sm{font-size:1.9rem}
 .card .btn{width:100%;padding:16px 0;font-size:1.4rem;border-radius:999px}
 .won .toggles{visibility:hidden}
 .conf{position:fixed;left:50%;top:45%;width:9px;height:14px;z-index:11;pointer-events:none;animation:cf ease-out forwards}
@@ -70,7 +70,7 @@ canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 12px 
 <div class="modal" id="modal"><div class="card">
   <h2>🎁 Merry Christmas! You got 🎁</h2>
   <div class="prize" id="prize"></div>
-  <button class="btn" id="again">Spin again</button>
+  <button class="btn" id="again">Close</button>
 </div></div>
 <script>
 (function(){
@@ -117,7 +117,7 @@ canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 12px 
       if(m&&m!=='none'){
         var v=m.match(/matrix\(([^)]+)\)/);
         if(v){var p=v[1].split(',');var ang=Math.atan2(parseFloat(p[1]),parseFloat(p[0]))*180/Math.PI;ang=(ang+360)%360;
-          var idx=Math.floor(ang/STEP);if(li!==-1&&idx!==li&&soundOn)beep(900,.05,.05);li=idx;}
+          var idx=Math.floor(ang/STEP);if(li!==-1&&idx!==li&&soundOn)beep(900,.05,.12);li=idx;}
       }
       if(Date.now()-t0<8300)requestAnimationFrame(loop);
     })();
@@ -126,7 +126,7 @@ canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 12px 
   function play(n){
     if(!musicOn)return;
     var u=.26,nt=JB[n%JB.length];
-    beep(nt[0],nt[1]*u*.9,.06,'triangle');
+    beep(nt[0],nt[1]*u*.9,.3,'triangle');
     setTimeout(function(){play(n+1);},nt[1]*u*1000+(n%JB.length===JB.length-1?600:0));
   }
   function confetti(){var cs=['#f1c85a','#d6404a','#4aa3d8','#fbf0d0','#4fbf7a','#ff8fb1'];for(var k=0;k<80;k++){var e=document.createElement('i');e.className='conf';var a=Math.random()*Math.PI*2,p=120+Math.random()*220;e.style.setProperty('--x',(Math.cos(a)*p)+'px');e.style.setProperty('--y',(Math.sin(a)*p-120)+'px');e.style.background=cs[k%cs.length];e.style.animationDuration=(2.2+Math.random()*1.6)+'s';e.style.borderRadius=k%3?'2px':'50%';modal.appendChild(e);(function(x){setTimeout(function(){x.remove();},4200);})(e);}}
@@ -142,12 +142,12 @@ canvas{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 12px 
       var n=typeof SEGS[i]==='number';
       prize.className='prize'+(n?'':' sm');prize.textContent=n?'\u20b1'+SEGS[i]:SEGS[i];
       modal.classList.add('on');document.body.classList.add('won');confetti();
-      if(soundOn){beep(660,.18,.06,'triangle');setTimeout(function(){beep(880,.25,.06,'triangle');},160);}
+      if(soundOn){beep(660,.18,.25,'triangle');setTimeout(function(){beep(880,.25,.25,'triangle');},160);}
       busy=false;btn.disabled=false;btn.textContent='Spin';
     },8300);
   }
   btn.addEventListener('click',spin);
-  document.getElementById('again').addEventListener('click',function(){modal.classList.remove('on');document.body.classList.remove('won');spin();});
+  document.getElementById('again').addEventListener('click',function(){modal.classList.remove('on');document.body.classList.remove('won');});
   modal.addEventListener('click',function(e){if(e.target===modal){modal.classList.remove('on');document.body.classList.remove('won');}});
   var mb=document.getElementById('music'),sb=document.getElementById('sound');
   mb.addEventListener('click',function(){musicOn=!musicOn;mb.textContent='\ud83c\udfb5 Music: '+(musicOn?'On':'Off');if(musicOn){ensure();play(0);}});
